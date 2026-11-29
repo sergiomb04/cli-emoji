@@ -2748,7 +2748,7 @@
 🍇:uvas,fruta,vino
 🍈:melón,fruta,dulce
 🍉:sandía,fruta,verano,rojo
-🍊:mandarina,naranja,fruta,cítrico
+🍊:mandarina,naranja,fruta,cítrico,vale
 🍋:limón,fruta,ácido,amarillo
 🍋‍🟩:lima,fruta cítrica,verde,ácido,alimentación
 🍌:plátano,banana,fruta,amarillo,tropical
