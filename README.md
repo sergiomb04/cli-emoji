@@ -1,83 +1,88 @@
-# cli-emoji
+# cli-emoji (Rust + GPUI)
 
-Buscador e insertador de emojis ultrarrápido y ligero para Windows, diseñado para escribir al instante en cualquier aplicación, navegador o campo de texto sin perder el foco y sin ensuciar el historial del portapapeles (`Win + V`).
+Buscador e insertador de emojis nativo, ultrarrápido y ligero para Windows, construido en **Rust** con **GPUI** (el motor de UI acelerado por GPU de Zed) y llamadas Win32 directas en el mismo proceso.
 
----
-
-## ⚡ Modos de Funcionamiento
-
-1. **Modo Overlay (Electron flotante):** Ventana transparente y sin marco que aparece mediante atajos globales sobre la app activa, lista para escribir o hacer clic.
-2. **Modo CLI (Terminal):** Buscador interactivo directamente en consola para entornos de comandos (`npm start`).
+Diseñado para escribir emojis al instante en cualquier aplicación, navegador o campo de texto sin perder el foco, sin ensuciar el historial del portapapeles (`Win + V`) y sin el consumo de memoria de Electron/Chromium.
 
 ---
 
 ## ✨ Características Principales
 
-- **Cero pérdida de foco:** Detecta automáticamente la ventana y pestaña de origen (navegador, bloc de notas, editor de código, chat, etc.) y restaura el cursor/caret exactamente en el input donde estabas escribiendo al insertar el emoji.
-- **Inserción por clic o Enter:** Puedes seleccionar con el teclado (`Enter`) o hacer clic directo con el ratón en cualquier emoji o variante para insertarlo inmediatamente.
-- **Sin contaminación de portapapeles:** Utiliza inserción nativa de teclado de Windows (`SendInput` Unicode de 64 bits) en lugar de copiar/pegar, preservando íntegro tu portapapeles y el historial `Win + V`.
-- **Carga instantánea (< 2 ms):** Catálogo precompilado con índice invertido en JSON (`emojis.cache.json`), eliminando parseos lentos de texto al reiniciar el PC.
-- **Búsqueda en tiempo real (< 0.3 ms):**
-  - Normalización inteligente: ignora tildes (`corazón` = `corazon`) y trata `ñ` como `n`.
-  - Coincidencias exactas, por prefijo, contenido y palabras clave compuestas.
-  - Resultados inmediatos al abrir la ventana (top 15 por defecto) y micro-debounce para escritura fluida.
-- **Agrupación de tonos de piel:** Variantes Fitzpatrick desplegables (`▼` / flecha derecha) integradas bajo el emoji base.
-- **Modo Normal y Modo Sticky:**
-  - `Ctrl + Alt + X`: Modo normal (se oculta al insertar).
-  - `Ctrl + Alt + Z`: Modo sticky (reaparece automáticamente para insertar múltiples emojis seguidos).
+- **Binario único 100% nativo (Rust + GPUI + Win32):**
+  - Sin Electron, sin Node.js en ejecución y sin subprocesos externos (`inserter.exe` integrado directamente en Rust).
+  - Bucle de atajos globales Win32 (`RegisterHotKey`) sin polling (0% CPU en reposo).
+  - Instancia única mediante Mutex de Windows (ejecutar de nuevo la app muestra el overlay activo).
+- **Cero pérdida de foco y cero uso del portapapeles:**
+  - Captura el `HWND` de la ventana activa al pulsar el atajo, oculta el overlay, restaura el foco mediante `AttachThreadInput` + `SetForegroundWindow` y escribe el emoji directamente como pulsaciones Unicode (`SendInput` con `KEYEVENTF_UNICODE`, soportando pares subrogados UTF-16 y secuencias ZWJ), sin tocar nunca el portapapeles ni `Win + V`.
+- **Carga y búsqueda instantáneas:**
+  - Lee directamente `data/emojis.txt` en memoria (~1–2 ms).
+  - Normalización Unicode NFD (ignora tildes y convierte `ñ → n`), puntuación ponderada (exacto, prefijo, contenido y tokens) y caché LRU.
+- **Interfaz completa en GPUI:**
+  - Ventana flotante sin marco, transparente, `always-on-top`, centrada automáticamente en el monitor donde esté el ratón.
+  - Pestañas **Todos** (lista con variantes Fitzpatrick desplegables con `←` / `→`) y **Recientes** (cuadrícula 2D de hasta 36 emojis sincronizada con `%APPDATA%\cli-emoji\recent-emojis.json`, borrado y **Deshacer** con `Ctrl+Z`).
+  - **Gestión visual CRUD (`Ctrl+N` o clic derecho):** crear, editar palabras clave (con etiquetas/chips) y eliminar emojis desde la propia interfaz.
+  - **Modo Normal (`Ctrl+Alt+X`)** y **Modo Sticky (`Ctrl+Alt+Z`)** para insertar varios emojis seguidos.
 
 ---
 
-## 🚀 Inicio Rápido
+## 🚀 Requisitos y Compilación (Windows)
 
 ### Requisitos
-- Windows 10 o Windows 11 (recomendado para inserción nativa de foco y teclado).
-- Node.js 16+ instalado.
+1. **Rust** (`rustup` con toolchain `stable-x86_64-pc-windows-msvc`).
+2. **Herramientas de compilación C++ de MSVC + Windows SDK:**
+   - En **Visual Studio Installer** (Visual Studio 2022 o Build Tools), instala la carga de trabajo **"Desarrollo para el escritorio con C++"** (*Desktop development with C++*).
 
-### Instalación
-```bash
-npm install
-npm run build:data
-```
+### Compilar y Ejecutar
 
-### Iniciar la Aplicación
-
-#### Opción A: Inicio rápido en segundo plano (Recomendado para el día a día)
 ```powershell
-# Ejecuta Electron directamente en segundo plano sin consola abierta
-.\start.ps1
-```
-O haz doble clic en **`start-fast.vbs`** (100% silencioso, ideal para crear un acceso directo en `shell:startup`).
+# Ejecutar tests unitarios del motor de datos, búsqueda y recientes
+cargo test
 
-#### Opción B: Modo desarrollador / consola
-```bash
-npm run electron
+# Ejecutar en modo desarrollo mostrando la ventana inmediatamente
+cargo run -- --show
+
+# Compilar binario release optimizado (sin ventana de consola)
+cargo build --release
 ```
 
-#### Opción C: Modo Terminal (CLI)
-```bash
-npm start
+El ejecutable final queda en `target\release\cli-emoji.exe`.
+- Al iniciarlo normalmente queda residente en segundo plano esperando `Ctrl+Alt+X` o `Ctrl+Alt+Z`.
+- Puedes pasar `--show` para abrir el overlay al arrancar (`target\release\cli-emoji.exe --show`).
+
+### Inicio Automático con Windows
+Para registrar (o quitar) el ejecutable directamente en `shell:startup` sin consola ni wrappers:
+
+```powershell
+# Instalar acceso directo en Inicio de Windows
+powershell -ExecutionPolicy Bypass -File .\scripts\install-startup.ps1
+
+# Desinstalar del inicio de Windows
+powershell -ExecutionPolicy Bypass -File .\scripts\install-startup.ps1 -Uninstall
 ```
 
 ---
 
 ## ⌨️ Controles y Atajos
 
-### Atajos Globales (en cualquier parte del sistema)
+### Atajos Globales
 | Atajo | Acción |
 | :--- | :--- |
-| `Ctrl + Alt + X` | Abrir / Ocultar overlay en **Modo Normal** |
-| `Ctrl + Alt + Z` | Abrir / Ocultar overlay en **Modo Sticky** (para insertar varios emojis) |
+| `Ctrl + Alt + X` | Abrir / ocultar overlay en **Modo Normal** |
+| `Ctrl + Alt + Z` | Abrir / ocultar overlay en **Modo Sticky** (reaparece tras insertar) |
 
 ### Controles en el Overlay
 | Tecla / Acción | Comportamiento |
 | :--- | :--- |
-| **Clic izquierdo** | Inserta el emoji pulsado directamente en el campo de texto activo |
-| `Enter` | Inserta el emoji seleccionado actualmente |
-| `↑` / `↓` | Moverse por la lista de resultados |
-| `→` / `←` | Desplegar o contraer variantes de tono de piel |
-| `Esc` | Ocultar la ventana y devolver el foco |
-| Botón `↻` | Recargar y recompilar la base de datos de emojis |
+| **Clic izquierdo** / `Enter` | Inserta el emoji seleccionado en el campo de texto activo |
+| `↑` / `↓` / `←` / `→` | Navegar lista o cuadrícula 2D; en **Todos**, `→` / `←` despliega/contrae tonos de piel |
+| `Tab` / `Ctrl + 1` / `Ctrl + 2` | Cambiar entre **Todos** y **Recientes** |
+| `Ctrl + N` / Botón `+` | Abrir modal para crear un nuevo emoji |
+| `Supr` / `Backspace` (vacío) | Quitar emoji seleccionado en **Recientes** |
+| `Ctrl + Z` | Deshacer último borrado de recientes |
+| **Clic derecho** | Menú contextual (editar emoji/keywords, quitar o vaciar recientes) |
+| Botón `⚡` | Compilar `data/emojis.txt` a `data/emojis.cache.json` y recargar |
+| Botón `↻` | Recargar `data/emojis.txt` en memoria |
+| `Esc` | Cerrar modal / menú / ocultar overlay |
 | Botón `×` | Cerrar la aplicación por completo |
 
 ---
@@ -86,65 +91,33 @@ npm start
 
 ```text
 cli-emoji/
-├── bin/
-│   └── inserter.exe         # Binario nativo C# ultrarrápido (foco de ventana + SendInput)
+├── Cargo.toml                  # Dependencias Rust (gpui, windows, flume, serde, unicode)
 ├── data/
-│   ├── emojis.txt           # Base editable: emoji:keyword1,keyword2,...
-│   ├── emojis.cache.json    # Catálogo precompilado e índice invertido para arranque en 1ms
-│   └── missing.txt          # Salida auxiliar de emojis faltantes de Unicode
-├── docs/
-│   ├── APP-CONTEXT.md       # Contexto técnico de la arquitectura
-│   └── PLAN-MIGRACION-OPTIMIZACION.md # Análisis de cuellos de botella y rendimiento
-├── scripts/
-│   ├── build-data.js        # Compilador de caché e índice invertido
-│   ├── update_emojis.js     # Fusiona mejoras de scripts/mejoras.txt y auto-recompila
-│   ├── fill-all-variants.js # Descarga variantes oficiales desde unicode.org y auto-recompila
-│   └── fill-restante.js     # Detecta emojis faltantes respecto al estándar Unicode
-├── src/
-│   ├── cli/index.js         # Interfaz interactiva de terminal
-│   ├── logic/
-│   │   ├── data.js          # Cargador con fallback y auto-regeneración
-│   │   └── search.js        # Motor de búsqueda optimizado con caché LRU
-│   ├── main/main.js         # Proceso principal de Electron (hotkeys, foco, IPC)
-│   ├── native/inserter.cs   # Código fuente del insertador Win32 nativo
-│   ├── preload/preload.js   # Context bridge seguro
-│   └── renderer/            # Frontend (HTML, CSS glassmorphism, JS)
-├── start.bat                # Lanzador batch optimizado
-├── start.ps1                # Lanzador PowerShell directo sin intermediarios
-└── start-fast.vbs           # Lanzador 100% invisible para el inicio de Windows
+│   ├── emojis.txt              # Base editable: emoji:keyword1,keyword2,...
+│   ├── fonts/emoji-fallback.ttf # Fallback OpenMoji COLRv0 (Unicode 17.0) para glifos no presentes en Windows
+│   └── missing.txt             # Auxiliar de emojis faltantes
+├── scripts/                    # Scripts utilitarios para inicio de Windows y mantenimiento de emojis.txt
+│   ├── install-startup.ps1     # Configura/desinstala el arranque automático en shell:startup
+│   ├── build-data.js
+│   ├── fill-all-variants.js
+│   ├── fill-restante.js
+│   ├── mejoras.txt
+│   └── update_emojis.js
+└── src/
+    ├── main.rs                 # Arranque, instancia única, ventana GPUI y puente de hotkeys
+    ├── core/
+    │   ├── data.rs             # Carga/CRUD de emojis.txt, variantes Fitzpatrick y caché JSON
+    │   ├── search.rs           # Normalización NFD, ranking ponderado y caché LRU
+    │   └── recents.rs          # Historial MRU (compatible con recent-emojis.json)
+    ├── platform/
+    │   └── win32.rs            # Mutex, RegisterHotKey, foco HWND, multi-monitor y SendInput Unicode
+    └── ui/
+        ├── theme.rs            # Paleta oscura y dimensiones
+        ├── fonts.rs            # Soporte Segoe UI Emoji + fallback OpenMoji COLRv0 (Unicode 17.0)
+        ├── text_input.rs       # Input nativo GPUI (EntityInputHandler + IME / Win+.)
+        ├── modal.rs            # Modal CRUD de emojis y chips de palabras clave
+        └── app.rs              # Vista principal del overlay (lista, grid, menú contextual, toasts)
 ```
-
----
-
-## 🔧 Mantenimiento de la Base de Emojis
-
-1. **Añadir o editar palabras clave:**
-   - Puedes editar directamente `data/emojis.txt` o añadir términos en `scripts/mejoras.txt`.
-   - Si usas `mejoras.txt`, ejecuta:
-     ```bash
-     npm run update-emojis
-     ```
-     *(El script actualizará `emojis.txt` y recompilará automáticamente `emojis.cache.json`).*
-
-2. **Recompilar la caché manualmente:**
-   ```bash
-   npm run build:data
-   ```
-
-3. **Completar catálogo con el estándar Unicode:**
-   ```bash
-   node scripts/fill-all-variants.js
-   ```
-
----
-
-## 💡 Cómo Funciona la Inserción de Foco
-
-1. Cuando pulsas `Ctrl + Alt + X`, la aplicación captura de forma asíncrona el manejador nativo (`HWND`) de la ventana y pestaña donde estabas escribiendo.
-2. Al hacer clic en un emoji o presionar `Enter`:
-   - Electron oculta su ventana.
-   - `bin/inserter.exe` invoca `AttachThreadInput` y `SetForegroundWindow` para devolver el foco exactamente al control de entrada anterior.
-   - Envía los caracteres Unicode mediante `SendInput`, logrando una inserción limpia en milisegundos sin depender de portapapeles ni PowerShell.
 
 ---
 
