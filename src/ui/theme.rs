@@ -18,55 +18,64 @@ const fn hex_rgba(hex: u32) -> Rgba {
     }
 }
 
-pub const WINDOW_WIDTH: f32 = 550.0;
-pub const WINDOW_HEIGHT: f32 = 450.0;
+pub const WINDOW_WIDTH: f32 = 476.0;
+pub const WINDOW_HEIGHT: f32 = 532.0;
 
-pub const CONTAINER_BG: Rgba = hex_rgb(0x1e1e23);
-pub const PANEL_DARK: Rgba = hex_rgba(0x00000033);
-pub const BORDER_SUBTLE: Rgba = hex_rgba(0xffffff1a);
-pub const BORDER_FAINT: Rgba = hex_rgba(0xffffff14);
-pub const BORDER_MEDIUM: Rgba = hex_rgba(0xffffff26);
+// Discord-inspired dark picker surfaces (matched to reference screenshot)
+pub const CONTAINER_BG: Rgba = hex_rgb(0x1a1b20);
+pub const HEADER_BG: Rgba = hex_rgb(0x17181d);
+pub const SIDEBAR_BG: Rgba = hex_rgb(0x16171c);
+pub const SIDEBAR_ACTIVE_BG: Rgba = hex_rgb(0x2b2e37);
+pub const SIDEBAR_HOVER_BG: Rgba = hex_rgb(0x23252d);
+pub const SIDEBAR_ICON_INACTIVE: Rgba = hex_rgb(0x868891);
+pub const SIDEBAR_ICON_ACTIVE: Rgba = hex_rgb(0xf2f3f5);
 
-pub const ACCENT: Rgba = hex_rgb(0x007aff);
-pub const ACCENT_HOVER: Rgba = hex_rgb(0x0066d6);
-pub const SELECTED_BG: Rgba = hex_rgba(0x007aff66);
-pub const TAB_ACTIVE_BG: Rgba = hex_rgba(0x007aff40);
-pub const TAB_ACTIVE_BORDER: Rgba = hex_rgba(0x007aff66);
+pub const SEARCH_BOX_BG: Rgba = hex_rgb(0x23242d);
+pub const SEARCH_BOX_FOCUS_BG: Rgba = hex_rgb(0x272934);
+pub const TOP_PILL_HANDLE: Rgba = hex_rgb(0x34363d);
+pub const BOTTOM_BAR_BG: Rgba = hex_rgb(0x121318);
 
-pub const HOVER_BG: Rgba = hex_rgba(0xffffff1a);
-pub const HOVER_SUBTLE: Rgba = hex_rgba(0xffffff14);
-pub const GRID_ITEM_BG: Rgba = hex_rgba(0xffffff0d);
-pub const GRID_ITEM_HOVER: Rgba = hex_rgba(0xffffff26);
-pub const GRID_DELETE_BG: Rgba = hex_rgba(0x32323af2);
-pub const GRID_DELETE_HOVER_BG: Rgba = hex_rgba(0x464650f2);
+pub const BORDER_SUBTLE: Rgba = hex_rgba(0xffffff14);
+pub const BORDER_FAINT: Rgba = hex_rgba(0xffffff0e);
+pub const BORDER_MEDIUM: Rgba = hex_rgba(0xffffff24);
 
-pub const DANGER: Rgba = hex_rgb(0xff453a);
-pub const DANGER_TEXT: Rgba = hex_rgb(0xff6961);
-pub const DANGER_SOFT_BG: Rgba = hex_rgba(0xff453a24);
-pub const DANGER_SOFT_HOVER: Rgba = hex_rgba(0xff453a44);
-pub const DANGER_BORDER: Rgba = hex_rgba(0xff453a55);
+pub const ACCENT: Rgba = hex_rgb(0x5865f2);
+pub const ACCENT_HOVER: Rgba = hex_rgb(0x4752c4);
+pub const SELECTED_BG: Rgba = hex_rgb(0x2f323d);
+pub const SELECTED_RING: Rgba = hex_rgba(0x5865f2aa);
+pub const TAB_ACTIVE_BG: Rgba = hex_rgba(0x5865f238);
 
-pub const SUCCESS: Rgba = hex_rgb(0x30d158);
-pub const WARN: Rgba = hex_rgb(0xf5a623);
+pub const HOVER_BG: Rgba = hex_rgb(0x2b2d36);
+pub const HOVER_SUBTLE: Rgba = hex_rgba(0xffffff12);
+pub const GRID_ITEM_BG: Rgba = hex_rgba(0xffffff08);
+pub const GRID_ITEM_HOVER: Rgba = hex_rgb(0x2c2f38);
 
-pub const TEXT_PRIMARY: Rgba = hex_rgb(0xffffff);
-pub const TEXT_SECONDARY: Rgba = hex_rgba(0xffffffb3);
-pub const TEXT_MUTED: Rgba = hex_rgba(0xffffff73);
-pub const TEXT_ICON: Rgba = hex_rgba(0xffffff4d);
-pub const PLACEHOLDER_TEXT: Rgba = hex_rgba(0xffffff55);
+pub const DANGER: Rgba = hex_rgb(0xed4245);
+pub const DANGER_TEXT: Rgba = hex_rgb(0xff7376);
+pub const DANGER_SOFT_BG: Rgba = hex_rgba(0xed424524);
+pub const DANGER_SOFT_HOVER: Rgba = hex_rgba(0xed424544);
+pub const DANGER_BORDER: Rgba = hex_rgba(0xed424555);
 
-pub const KEY_BADGE_BG: Rgba = hex_rgba(0xffffff1a);
-pub const KEY_BADGE_TEXT: Rgba = hex_rgba(0xffffffcc);
+pub const SUCCESS: Rgba = hex_rgb(0x3ba55d);
+pub const WARN: Rgba = hex_rgb(0xfaa61a);
 
-pub const MODAL_BACKDROP: Rgba = hex_rgba(0x0c0c10c8);
-pub const MODAL_BG: Rgba = hex_rgb(0x1e1e24);
-pub const INPUT_BG: Rgba = hex_rgba(0xffffff0f);
-pub const INPUT_FOCUS_BG: Rgba = hex_rgba(0xffffff1a);
+pub const TEXT_PRIMARY: Rgba = hex_rgb(0xf2f3f5);
+pub const TEXT_SECONDARY: Rgba = hex_rgb(0xb5bac1);
+pub const TEXT_MUTED: Rgba = hex_rgb(0x8e9299);
+pub const TEXT_CATEGORY: Rgba = hex_rgb(0x949ba4);
+pub const TEXT_ICON: Rgba = hex_rgb(0x868891);
+pub const PLACEHOLDER_TEXT: Rgba = hex_rgb(0x878b94);
 
-pub const TAG_BG: Rgba = hex_rgba(0x007aff33);
-pub const TAG_BORDER: Rgba = hex_rgba(0x007aff66);
-pub const TAG_TEXT: Rgba = hex_rgb(0xc9e2ff);
+pub const MODAL_BACKDROP: Rgba = hex_rgba(0x090a0dc8);
+pub const MODAL_BG: Rgba = hex_rgb(0x1e1f26);
+pub const INPUT_BG: Rgba = hex_rgb(0x14151a);
+pub const INPUT_FOCUS_BG: Rgba = hex_rgb(0x181920);
 
-pub const TOAST_BG: Rgba = hex_rgba(0x16161af5);
-pub const CTX_MENU_BG: Rgba = hex_rgba(0x1e1e24fa);
-pub const SELECTION_BG: Rgba = hex_rgba(0x007aff55);
+pub const TAG_BG: Rgba = hex_rgba(0x5865f233);
+pub const TAG_BORDER: Rgba = hex_rgba(0x5865f266);
+pub const TAG_TEXT: Rgba = hex_rgb(0xdbe0ff);
+
+pub const POPOVER_BG: Rgba = hex_rgb(0x111216);
+pub const TOAST_BG: Rgba = hex_rgba(0x111216f5);
+pub const CTX_MENU_BG: Rgba = hex_rgba(0x111216fa);
+pub const SELECTION_BG: Rgba = hex_rgba(0x5865f266);

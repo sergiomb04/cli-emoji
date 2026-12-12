@@ -14,6 +14,7 @@ use crate::core::recents::{RecentsService, resolve_recents_path};
 use crate::platform::PlatformCommand;
 use crate::ui::app::{EmojiApp, register_app_keybindings};
 use crate::ui::fonts::EmojiFontSupport;
+use crate::ui::icons::EmbeddedAssets;
 use crate::ui::text_input::register_text_input_keybindings;
 use crate::ui::theme::{WINDOW_HEIGHT, WINDOW_WIDTH};
 
@@ -39,7 +40,9 @@ fn main() {
     #[cfg(target_os = "windows")]
     platform::win32::spawn_hotkey_listener(cmd_tx);
 
-    Application::new().run(move |cx: &mut App| {
+    Application::new()
+        .with_assets(EmbeddedAssets)
+        .run(move |cx: &mut App| {
         register_text_input_keybindings(cx);
         register_app_keybindings(cx);
 

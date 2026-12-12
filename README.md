@@ -17,9 +17,11 @@ Diseñado para escribir emojis al instante en cualquier aplicación, navegador o
 - **Carga y búsqueda instantáneas:**
   - Lee directamente `data/emojis.txt` en memoria (~1–2 ms).
   - Normalización Unicode NFD (ignora tildes y convierte `ñ → n`), puntuación ponderada (exacto, prefijo, contenido y tokens) y caché LRU.
-- **Interfaz completa en GPUI:**
-  - Ventana flotante sin marco, transparente, `always-on-top`, centrada automáticamente en el monitor donde esté el ratón.
-  - Pestañas **Todos** (lista con variantes Fitzpatrick desplegables con `←` / `→`) y **Recientes** (cuadrícula 2D de hasta 36 emojis sincronizada con `%APPDATA%\cli-emoji\recent-emojis.json`, borrado y **Deshacer** con `Ctrl+Z`).
+- **Interfaz completa en GPUI (estilo selector moderno / Discord):**
+  - Ventana flotante sin marco con esquinas redondeadas nativas (`DWM`), `always-on-top`, centrada automáticamente en el monitor donde esté el ratón.
+  - **Barra lateral de categorías** sincronizada en tiempo real con el scroll (**Usados frecuentemente** + las **9 categorías oficiales de Unicode**: Caras y emoción, Personas y cuerpo, Animales y naturaleza, Comida y bebida, Viajes y lugares, Actividades, Objetos, Símbolos y Banderas).
+  - **Cuadrícula virtualizada de 9 columnas** a 60+ FPS con navegación 2D por teclado (`↑`/`↓`/`←`/`→`), salto rápido entre categorías (`Tab`/`Shift+Tab`) y búsqueda instantánea en cuadrícula.
+  - **Variantes de tono de piel duales:** selector de **tono global** junto al buscador (persistente en `%APPDATA%\cli-emoji\preferences.json`) **más** tira rápida de variantes en la **barra inferior de previsualización** (`:keyword:`) y popover completo (`Shift+Clic`, `Ctrl+Espacio` o clic derecho) incluso para emojis multipersona de 25 combinaciones.
   - **Gestión visual CRUD (`Ctrl+N` o clic derecho):** crear, editar palabras clave (con etiquetas/chips) y eliminar emojis desde la propia interfaz.
   - **Modo Normal (`Ctrl+Alt+X`)** y **Modo Sticky (`Ctrl+Alt+Z`)** para insertar varios emojis seguidos.
 
@@ -74,15 +76,17 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-startup.ps1 -Uninstal
 | Tecla / Acción | Comportamiento |
 | :--- | :--- |
 | **Clic izquierdo** / `Enter` | Inserta el emoji seleccionado en el campo de texto activo |
-| `↑` / `↓` / `←` / `→` | Navegar lista o cuadrícula 2D; en **Todos**, `→` / `←` despliega/contrae tonos de piel |
-| `Tab` / `Ctrl + 1` / `Ctrl + 2` | Cambiar entre **Todos** y **Recientes** |
+| `↑` / `↓` / `←` / `→` | Navegación 2D por la cuadrícula de 9 columnas (cruza categorías automáticamente) |
+| `Tab` / `Shift + Tab` | Saltar a la siguiente / anterior categoría de la barra lateral |
+| **Botón `👏`** / `Alt + ←` / `Alt + →` | Cambiar el **tono de piel global** por defecto |
+| **Barra inferior** / `Shift + Clic` / `Ctrl + Espacio` | Elegir una **variante de tono puntual** o abrir el popover completo de variantes |
 | `Ctrl + N` / Botón `+` | Abrir modal para crear un nuevo emoji |
-| `Supr` / `Backspace` (vacío) | Quitar emoji seleccionado en **Recientes** |
-| `Ctrl + Z` | Deshacer último borrado de recientes |
-| **Clic derecho** | Menú contextual (editar emoji/keywords, quitar o vaciar recientes) |
+| `Supr` / `Backspace` (vacío) | Quitar emoji seleccionado de **Usados frecuentemente** |
+| `Ctrl + Z` | Deshacer último borrado de frecuentes |
+| **Clic derecho** | Menú contextual (variantes rápidas, editar emoji/keywords, quitar o vaciar frecuentes) |
 | Botón `⚡` | Compilar `data/emojis.txt` a `data/emojis.cache.json` y recargar |
 | Botón `↻` | Recargar `data/emojis.txt` en memoria |
-| `Esc` | Cerrar modal / menú / ocultar overlay |
+| `Esc` | Cerrar modal / popover / menú / ocultar overlay |
 | Botón `×` | Cerrar la aplicación por completo |
 
 ---
@@ -112,11 +116,12 @@ cli-emoji/
     ├── platform/
     │   └── win32.rs            # Mutex, RegisterHotKey, foco HWND, multi-monitor y SendInput Unicode
     └── ui/
-        ├── theme.rs            # Paleta oscura y dimensiones
+        ├── theme.rs            # Paleta oscura estilo Discord y dimensiones
+        ├── icons.rs            # Iconos SVG vectoriales embebidos en el binario
         ├── fonts.rs            # Soporte Segoe UI Emoji + fallback OpenMoji COLRv0 (Unicode 17.0)
         ├── text_input.rs       # Input nativo GPUI (EntityInputHandler + IME / Win+.)
         ├── modal.rs            # Modal CRUD de emojis y chips de palabras clave
-        └── app.rs              # Vista principal del overlay (lista, grid, menú contextual, toasts)
+        └── app.rs              # Vista principal (categorías, grid virtualizado 9 col, barra inferior y variantes)
 ```
 
 ---

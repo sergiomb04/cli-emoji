@@ -1,7 +1,16 @@
+use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
 
-pub const MAX_RECENTS: usize = 36;
+use crate::core::data::SkinTone;
+
+pub const MAX_RECENTS: usize = 27;
+
+#[derive(Serialize, Deserialize, Default)]
+struct UserPreferences {
+    #[serde(default)]
+    skin_tone: SkinTone,
+}
 
 /// Resolves `%APPDATA%/cli-emoji/recent-emojis.json`, matching Electron's `userData` path
 /// so existing users keep their recent emojis seamlessly.
@@ -22,11 +31,14 @@ pub fn resolve_recents_path() -> PathBuf {
 
 pub struct RecentsService {
     file_path: PathBuf,
+    prefs_path: PathBuf,
     recents: Vec<String>,
+    skin_tone: SkinTone,
 }
 
 impl RecentsService {
     pub fn load(file_path: PathBuf) -> Self {
+        let prefs_path = file_path.with_file_name("preferences.json");
         let mut recents = Vec::new();
         if file_path.exists() {
             if let Ok(raw) = fs::read_to_string(&file_path) {
@@ -35,11 +47,38 @@ impl RecentsService {
                 }
             }
         }
-        Self { file_path, recents }
+
+        let skin_tone = if prefs_path.exists() {
+            fs::read_to_string(&prefs_path)
+                .ok()
+                .and_then(|raw| serde_json::from_str::<UserPreferences>(&raw).ok())
+                .map(|p| p.skin_tone)
+                .unwrap_or_default()
+        } else {
+            SkinTone::Default
+        };
+
+        Self {
+            file_path,
+            prefs_path,
+            recents,
+            skin_tone,
+        }
     }
 
     pub fn recents(&self) -> &[String] {
         &self.recents
+    }
+
+    pub fn skin_tone(&self) -> SkinTone {
+        self.skin_tone
+    }
+
+    pub fn set_skin_tone(&mut self, tone: SkinTone) {
+        if self.skin_tone != tone {
+            self.skin_tone = tone;
+            self.save_prefs_sync();
+        }
     }
 
     pub fn add_recent(&mut self, emoji: &str) {
@@ -90,6 +129,18 @@ impl RecentsService {
             let _ = fs::write(&self.file_path, json);
         }
     }
+
+    fn save_prefs_sync(&self) {
+        if let Some(parent) = self.prefs_path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let prefs = UserPreferences {
+            skin_tone: self.skin_tone,
+        };
+        if let Ok(json) = serde_json::to_string_pretty(&prefs) {
+            let _ = fs::write(&self.prefs_path, json);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -97,15 +148,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn mru_order_and_limit() {
-        let tmp = std::env::temp_dir().join("cli_emoji_test_recents.json");
-        let _ = fs::remove_file(&tmp);
+    fn mru_order_limit_and_skin_tone_persistence() {
+        let dir = std::env::temp_dir().join("cli_emoji_test_prefs_dir");
+        let _ = fs::remove_dir_all(&dir);
+        let tmp = dir.join("recent-emojis.json");
 
         let mut svc = RecentsService::load(tmp.clone());
         svc.add_recent("😀");
         svc.add_recent("🔥");
         svc.add_recent("😀");
+        svc.set_skin_tone(SkinTone::Medium);
         assert_eq!(svc.recents(), &["😀", "🔥"]);
+        assert_eq!(svc.skin_tone(), SkinTone::Medium);
 
         assert!(svc.remove_recent("🔥"));
         assert_eq!(svc.recents(), &["😀"]);
@@ -113,7 +167,8 @@ mod tests {
         // Verify persistence
         let reloaded = RecentsService::load(tmp.clone());
         assert_eq!(reloaded.recents(), &["😀"]);
+        assert_eq!(reloaded.skin_tone(), SkinTone::Medium);
 
-        let _ = fs::remove_file(&tmp);
+        let _ = fs::remove_dir_all(&dir);
     }
 }

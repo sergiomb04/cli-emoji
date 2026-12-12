@@ -4,7 +4,7 @@ use unicode_normalization::UnicodeNormalization;
 use crate::core::data::EmojiEntry;
 
 const MAX_CACHE_ENTRIES: usize = 150;
-const MAX_RESULTS: usize = 15;
+const MAX_RESULTS: usize = 360;
 
 /// Normalizes text to lowercase ASCII-equivalent for Spanish/English search:
 /// decomposes Unicode (NFD), strips combining diacritical marks (accents + tilde on ñ),
@@ -25,6 +25,14 @@ pub fn normalize_text(text: &str) -> String {
         }
     }
     out
+}
+
+fn clean_query_input(raw: &str) -> String {
+    raw.trim()
+        .trim_matches(':')
+        .replace('_', " ")
+        .trim()
+        .to_string()
 }
 
 #[allow(dead_code)]
@@ -51,19 +59,26 @@ impl SearchEngine {
         self.cache_order.clear();
     }
 
-    /// Returns indices into `items` for up to 15 best matching emojis.
+    /// Returns indices into `items` for matching emojis ranked by relevance.
     pub fn search(&mut self, query: &str, items: &[EmojiEntry]) -> Vec<usize> {
-        let trimmed = query.trim();
-        if trimmed.is_empty() {
+        let raw_trimmed = query.trim();
+        if raw_trimmed.is_empty() {
             return (0..items.len().min(MAX_RESULTS)).collect();
         }
 
-        let q = normalize_text(trimmed);
-        if q.is_empty() {
+        let cleaned = clean_query_input(raw_trimmed);
+        let q = normalize_text(&cleaned);
+        if q.is_empty() && raw_trimmed.chars().all(|c| c == ':' || c == '_') {
             return (0..items.len().min(MAX_RESULTS)).collect();
         }
 
-        if let Some(cached) = self.cache.get(&q) {
+        let cache_key = if q.is_empty() {
+            raw_trimmed.to_string()
+        } else {
+            q.clone()
+        };
+
+        if let Some(cached) = self.cache.get(&cache_key) {
             return cached.clone();
         }
 
@@ -73,24 +88,36 @@ impl SearchEngine {
         for (idx, item) in items.iter().enumerate() {
             let mut score: u32 = 0;
 
-            for kw in &item.normalized {
-                if kw == &q {
-                    score += 10;
-                }
-                if kw.starts_with(&q) {
-                    score += 6;
-                }
-                if kw.contains(&q) {
-                    score += 3;
-                }
+            // Direct emoji glyph match (base or skin-tone variant)
+            if item.emoji == raw_trimmed
+                || item.variants.iter().any(|v| v.emoji == raw_trimmed)
+            {
+                score += 40;
+            } else if item.emoji.contains(raw_trimmed) {
+                score += 20;
+            }
 
-                for token in &q_tokens {
-                    if kw == token {
-                        score += 5;
-                    } else if kw.starts_with(token) {
+            if !q.is_empty() {
+                for (kw_idx, kw) in item.normalized.iter().enumerate() {
+                    let primary_bonus: u32 = if kw_idx == 0 { 2 } else { 0 };
+                    if kw == &q {
+                        score += 12 + primary_bonus;
+                    }
+                    if kw.starts_with(&q) {
+                        score += 7 + primary_bonus;
+                    }
+                    if kw.contains(&q) {
                         score += 3;
-                    } else if kw.contains(token) {
-                        score += 1;
+                    }
+
+                    for token in &q_tokens {
+                        if kw == token {
+                            score += 5;
+                        } else if kw.starts_with(token) {
+                            score += 3;
+                        } else if kw.contains(token) {
+                            score += 1;
+                        }
                     }
                 }
             }
@@ -100,17 +127,21 @@ impl SearchEngine {
             }
         }
 
-        // Preserve catalog order on ties, matching JS Array.prototype.sort stability
+        // Preserve catalog order on ties
         scored.sort_by(|a, b| b.1.cmp(&a.1));
-        let top: Vec<usize> = scored.into_iter().take(MAX_RESULTS).map(|(i, _)| i).collect();
+        let top: Vec<usize> = scored
+            .into_iter()
+            .take(MAX_RESULTS)
+            .map(|(i, _)| i)
+            .collect();
 
         if self.cache.len() >= MAX_CACHE_ENTRIES {
             if let Some(oldest) = self.cache_order.pop_front() {
                 self.cache.remove(&oldest);
             }
         }
-        self.cache_order.push_back(q.clone());
-        self.cache.insert(q, top.clone());
+        self.cache_order.push_back(cache_key.clone());
+        self.cache.insert(cache_key, top.clone());
 
         top
     }
@@ -119,19 +150,22 @@ impl SearchEngine {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::core::data::EmojiCategory;
 
     fn sample_entries() -> Vec<EmojiEntry> {
         vec![
             EmojiEntry {
                 id: 0,
                 emoji: "😀".into(),
-                keywords: vec!["sonrisa".into(), "feliz".into(), "alegría".into()],
-                normalized: vec!["sonrisa".into(), "feliz".into(), "alegria".into()],
+                category: EmojiCategory::SmileysAndEmotion,
+                keywords: vec!["sonrisa amplia".into(), "feliz".into(), "alegría".into()],
+                normalized: vec!["sonrisa amplia".into(), "feliz".into(), "alegria".into()],
                 variants: vec![],
             },
             EmojiEntry {
                 id: 1,
                 emoji: "❤️".into(),
+                category: EmojiCategory::Symbols,
                 keywords: vec!["corazón".into(), "amor".into(), "cariño".into()],
                 normalized: vec!["corazon".into(), "amor".into(), "carino".into()],
                 variants: vec![],
@@ -139,6 +173,7 @@ mod tests {
             EmojiEntry {
                 id: 2,
                 emoji: "🍊".into(),
+                category: EmojiCategory::FoodAndDrink,
                 keywords: vec!["mandarina".into(), "naranja".into(), "vale".into()],
                 normalized: vec!["mandarina".into(), "naranja".into(), "vale".into()],
                 variants: vec![],
@@ -154,17 +189,13 @@ mod tests {
     }
 
     #[test]
-    fn ranks_exact_match_highest() {
+    fn ranks_exact_match_and_shortcode_queries() {
         let items = sample_entries();
         let mut engine = SearchEngine::new();
-        let res = engine.search("corazon", &items);
-        assert_eq!(res, vec![1]);
-
-        let res_enie = engine.search("carino", &items);
-        assert_eq!(res_enie, vec![1]);
-
-        let res_vale = engine.search("vale", &items);
-        assert_eq!(res_vale, vec![2]);
+        assert_eq!(engine.search("corazon", &items), vec![1]);
+        assert_eq!(engine.search(":corazón:", &items), vec![1]);
+        assert_eq!(engine.search(":sonrisa_amplia:", &items), vec![0]);
+        assert_eq!(engine.search("🍊", &items), vec![2]);
     }
 
     #[test]

@@ -105,7 +105,7 @@ pub fn render_emoji_modal(
         .child(
             div()
                 .id("emoji-modal-card")
-                .w(px(470.0))
+                .w(px(436.0))
                 .bg(theme::MODAL_BG)
                 .border_1()
                 .border_color(theme::BORDER_MEDIUM)
