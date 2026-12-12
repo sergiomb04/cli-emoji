@@ -9,6 +9,7 @@
 🙂:sonrisa ligera,neutral,amable,ok,educado,formal,suave
 🙃:cabeza abajo,sarcástico,irónico,broma
 🫠:cara derritiéndose,vergüenza,calor,incomodidad,derretido,cringe,agotamiento
+🫫:cara agrietada,grietas,romperse,colapso,estrés,tensión,al límite,quebrado,agotado
 😉:guiño,coqueto,pícaro,complicidad
 😊:feliz,sonrisa tímida,contento,rubor
 😇:ángel,inocente,bueno,halo
@@ -221,7 +222,7 @@
 🫴🏻:mano hacia arriba,recibir,pedir
 🫴🏼:mano hacia arriba,recibir,pedir
 🫴🏽:mano hacia arriba,recibir,pedir
-🫴:palm up hand
+🫴🏾:mano hacia arriba,recibir,pedir
 🫴🏿:mano hacia arriba,recibir,pedir
 🫷:empujar mano izquierda,alto,parar
 🫷🏻:empujar mano izquierda,alto,parar
@@ -343,6 +344,18 @@
 👎🏽:pulgar abajo,mal,desaprobación,no,dislike
 👎🏾:pulgar abajo,mal,desaprobación,no,dislike
 👎🏿:pulgar abajo,mal,desaprobación,no,dislike
+🫹:pulgar a la izquierda,pulgar izquierda,señalar izquierda,izquierda,lado,dirección,dedo
+🫹🏻:pulgar a la izquierda,pulgar izquierda,señalar izquierda,izquierda,lado,dirección,dedo
+🫹🏼:pulgar a la izquierda,pulgar izquierda,señalar izquierda,izquierda,lado,dirección,dedo
+🫹🏽:pulgar a la izquierda,pulgar izquierda,señalar izquierda,izquierda,lado,dirección,dedo
+🫹🏾:pulgar a la izquierda,pulgar izquierda,señalar izquierda,izquierda,lado,dirección,dedo
+🫹🏿:pulgar a la izquierda,pulgar izquierda,señalar izquierda,izquierda,lado,dirección,dedo
+🫺:pulgar a la derecha,pulgar derecha,señalar derecha,derecha,lado,dirección,dedo
+🫺🏻:pulgar a la derecha,pulgar derecha,señalar derecha,derecha,lado,dirección,dedo
+🫺🏼:pulgar a la derecha,pulgar derecha,señalar derecha,derecha,lado,dirección,dedo
+🫺🏽:pulgar a la derecha,pulgar derecha,señalar derecha,derecha,lado,dirección,dedo
+🫺🏾:pulgar a la derecha,pulgar derecha,señalar derecha,derecha,lado,dirección,dedo
+🫺🏿:pulgar a la derecha,pulgar derecha,señalar derecha,derecha,lado,dirección,dedo
 ✊:puño en alto,fuerza,poder,solidaridad
 ✊🏻:puño en alto,fuerza,poder,solidaridad
 ✊🏼:puño en alto,fuerza,poder,solidaridad
@@ -667,6 +680,7 @@
 🙍🏻:fruncir el ceño,desagrado,tristeza,preocupación,insatisfacción
 🙍🏼:fruncir el ceño,desagrado,tristeza,preocupación,insatisfacción
 🙍🏽:fruncir el ceño,desagrado,tristeza,preocupación,insatisfacción
+🙍🏾:fruncir el ceño,desagrado,tristeza,preocupación,insatisfacción
 🙍🏿:fruncir el ceño,desagrado,tristeza,preocupación,insatisfacción
 🙍‍♂️:hombre triste,preocupado,ceño fruncido,desánimo,malestar
 🙍🏻‍♂️:hombre triste,preocupado,ceño fruncido,desánimo,malestar
@@ -1027,6 +1041,7 @@
 🧑🏼‍💻:programador,tecnología,código,informática,computadora
 🧑🏽‍💻:programador,tecnología,código,informática,computadora
 🧑🏾‍💻:programador,tecnología,código,informática,computadora
+🧑🏿‍💻:programador,tecnología,código,informática,computadora
 👨‍💻:programador,desarrollador,informático,pc
 👨🏻‍💻:programador,desarrollador,informático,pc
 👨🏼‍💻:programador,desarrollador,informático,pc
@@ -1059,7 +1074,7 @@
 👩🏿‍🎤:cantante mujer,estrella de rock,música
 🧑‍🎨:artista,pintor,creatividad,arte,diseño
 🧑🏻‍🎨:artista,pintor,creatividad,arte,diseño
-🧑���‍🎨:artist
+🧑🏼‍🎨:artista,pintor,creatividad,arte,diseño
 🧑🏽‍🎨:artista,pintor,creatividad,arte,diseño
 🧑🏾‍🎨:artista,pintor,creatividad,arte,diseño
 🧑🏿‍🎨:artista,pintor,creatividad,arte,diseño
@@ -2702,6 +2717,7 @@
 🦪:ostra,perla,marisco,mar
 🐌:caracol,lento,baba,concha
 🦋:mariposa,insecto,volar,colores
+🫌:mariposa monarca,mariposa,monarca,insecto,volar,naturaleza,naranja,transformación
 🐛:oruga,bicho,insecto,gusano
 🐜:hormiga,insecto,bicho,trabajadora
 🐝:abeja,miel,insecto,picar
@@ -2773,6 +2789,7 @@
 🌶️:chile,picante,ají,pimiento
 🫑:pimiento,verdura,vegetal,alimentación,cocina
 🥒:pepino,verdura,verde,ensalada
+🫝:pepinillo,encurtido,pepino,vinagre,comida,aperitivo,hamburguesa,pickle
 🥬:lechuga,verdura,verde,ensalada
 🥦:brócoli,verdura,verde,sano
 🧄:ajo,condimento,sabor,cocina,ingrediente
@@ -2993,6 +3010,7 @@
 🚦:semáforo,tráfico,conducir,luces
 🛑:señal de stop,parar,detenerse,tráfico
 🚧:valla de obras,construcción,peligro,precaución
+🛙:faro,luz,mar,costa,navegación,guía,torre,puerto,océano
 ⚓:ancla,mar,barco,marinero
 🛟:salvavidas,seguridad acuática,flotador,rescate,agua
 ⛵:velero,barco,mar,navegar
@@ -3092,6 +3110,7 @@
 ☃️:muñeco de nieve,invierno,nieve,frío,diversión
 ⛄:muñeco de nieve,invierno,nieve,clima,frío
 ☄️:cometa,espacio,astronomía,meteorito,universo
+🪋:meteoro,meteorito,bólido,espacio,astronomía,impacto,fuego,estrella fugaz,asteroide
 🔥:fuego,calor,energía,ardiente,flamas,caliente,viral,top,épico,trending,popular
 💧:gota,agua,líquido,salpicar,humedad,lluvia
 🌊:ola,mar,agua,océano,naturaleza
@@ -3342,6 +3361,7 @@
 🖌️:pincel,pintura,arte,dibujo,creación
 🖍️:crayón,dibujo,infancia,colores,arte
 📝:nota,apuntes,escritura,recordatorio,documento
+🪌:goma de borrar,borrador,goma,borrar,corregir,escuela,oficina,papelería,error
 💼:maletín,trabajo,oficina,negocios,profesional
 📁:carpeta,archivos,documentos,organización,oficina
 📂:carpeta abierta,archivos,documentos,acceso,organización
@@ -3371,6 +3391,7 @@
 🔐:candado con llave,seguridad,protección,datos,cifrado
 🔑:llave,abrir,cerradura,puerta,cerrar,acceso,seguridad
 🗝️:llave antigua,abrir,cerradura,secreto,tesoro,acceso
+🪍:red,cazamariposas,red de pesca,salabre,atrapar,capturar,pescar,herramienta,bichos
 🔨:martillo,herramienta,clavo,golpear,construcción
 🪓:hacha,cortar,leña,herramienta,madera
 ⛏️:pico,herramienta,minería,cavar

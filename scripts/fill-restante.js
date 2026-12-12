@@ -18,9 +18,9 @@ function loadExistingEmojis() {
 function fetchEmojiList() {
   return new Promise((resolve, reject) => {
     https.get(EMOJI_URL, res => {
-      let data = '';
-      res.on('data', chunk => (data += chunk));
-      res.on('end', () => resolve(data));
+      const chunks = [];
+      res.on('data', chunk => chunks.push(chunk));
+      res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
       res.on('error', reject);
     });
   });

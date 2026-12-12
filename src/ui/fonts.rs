@@ -3,18 +3,19 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use gpui::App;
+use gpui::{App, SharedString};
 
 pub const SYSTEM_EMOJI_FONT: &str = "Segoe UI Emoji";
-pub const FALLBACK_EMOJI_FONT: &str = "OpenMoji";
+pub const FALLBACK_EMOJI_FONT: &str = "OpenMoji Color";
 
 /// Tracks Unicode codepoints natively supported by Windows' `seguiemj.ttf`
 /// and optionally loads an external COLRv0 fallback font (`data/fonts/emoji-fallback.ttf`)
-/// so both Windows 11 Unicode 16 emojis (like 🫩) and newer Unicode 17+ emojis
+/// so Windows 11 Unicode 16 emojis (like 🫩) and newer Unicode 17/18 emojis (like 🫫, 🫹, 🫌)
 /// render in full color with zero tofu boxes.
 pub struct EmojiFontSupport {
     system_codepoints: HashSet<u32>,
     fallback_loaded: bool,
+    fallback_family: SharedString,
 }
 
 impl EmojiFontSupport {
@@ -23,12 +24,27 @@ impl EmojiFontSupport {
             .unwrap_or_default();
 
         let fallback_path = data_dir.join("fonts").join("emoji-fallback.ttf");
+        let mut fallback_family: SharedString = FALLBACK_EMOJI_FONT.into();
         let fallback_loaded = if fallback_path.exists() {
             match fs::read(&fallback_path) {
-                Ok(bytes) => cx
-                    .text_system()
-                    .add_fonts(vec![Cow::Owned(bytes)])
-                    .is_ok(),
+                Ok(bytes) => {
+                    let ok = cx
+                        .text_system()
+                        .add_fonts(vec![Cow::Owned(bytes)])
+                        .is_ok();
+                    if ok {
+                        if let Some(detected) = cx
+                            .text_system()
+                            .all_font_names()
+                            .into_iter()
+                            .rev()
+                            .find(|name| name.starts_with("OpenMoji"))
+                        {
+                            fallback_family = detected.into();
+                        }
+                    }
+                    ok
+                }
                 Err(_) => false,
             }
         } else {
@@ -38,15 +54,16 @@ impl EmojiFontSupport {
         Self {
             system_codepoints,
             fallback_loaded,
+            fallback_family,
         }
     }
 
     /// Selects `"Segoe UI Emoji"` when Windows' system emoji font covers every codepoint
-    /// in `emoji`, or falls back to `"OpenMoji"` (COLRv0 Unicode 17.0) when a newer emoji
-    /// is missing from Windows.
-    pub fn font_family_for(&self, emoji: &str) -> &'static str {
+    /// in `emoji`, or falls back to the loaded OpenMoji COLRv0 font (Unicode 18.0) when
+    /// a newer emoji is missing from Windows.
+    pub fn font_family_for(&self, emoji: &str) -> SharedString {
         if !self.fallback_loaded || self.system_codepoints.is_empty() {
-            return SYSTEM_EMOJI_FONT;
+            return SYSTEM_EMOJI_FONT.into();
         }
 
         let all_in_system = emoji.chars().all(|ch| {
@@ -59,9 +76,9 @@ impl EmojiFontSupport {
         });
 
         if all_in_system {
-            SYSTEM_EMOJI_FONT
+            SYSTEM_EMOJI_FONT.into()
         } else {
-            FALLBACK_EMOJI_FONT
+            self.fallback_family.clone()
         }
     }
 }
@@ -161,5 +178,61 @@ mod tests {
             .expect("seguiemj.ttf should be readable on Windows");
         assert!(cps.contains(&0x1F600), "should contain grinning face");
         assert!(cps.contains(&0x1FAE9), "should contain Unicode 16 face with bags under eyes");
+    }
+
+    #[test]
+    fn fallback_font_covers_all_unicode_18_emojis() {
+        let fallback_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("data")
+            .join("fonts")
+            .join("emoji-fallback.ttf");
+        let cps = load_font_codepoints(&fallback_path)
+            .expect("data/fonts/emoji-fallback.ttf should exist and parse");
+
+        for cp in [
+            0x1FAEB, // 🫫 cracking face
+            0x1FAF9, // 🫹 leftwards thumb sign
+            0x1FAFA, // 🫺 rightwards thumb sign
+            0x1FACC, // 🫌 monarch butterfly
+            0x1FADD, // 🫝 pickle
+            0x1F6D9, // 🛙 lighthouse
+            0x1FA8B, // 🪋 meteor
+            0x1FA8C, // 🪌 eraser
+            0x1FA8D, // 🪍 net with handle
+        ] {
+            assert!(
+                cps.contains(&cp),
+                "fallback font missing Unicode 18.0 codepoint U+{cp:04X}"
+            );
+        }
+    }
+
+    #[test]
+    #[cfg(target_os = "windows")]
+    fn directwrite_resolves_and_shapes_all_unicode_18_emojis() {
+        use gpui::{Application, font, px};
+
+        Application::new().run(|cx| {
+            let data_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
+            let support = EmojiFontSupport::init(&data_dir, cx);
+            assert!(support.fallback_loaded, "fallback font must load");
+
+            for ch in ['🫫', '🫹', '🫺', '🫌', '🫝', '🛙', '🪋', '🪌', '🪍'] {
+                let s = ch.to_string();
+                let family = support.font_family_for(&s);
+                assert_ne!(
+                    family.as_ref(),
+                    SYSTEM_EMOJI_FONT,
+                    "expected fallback font for {ch}"
+                );
+                let font_id = cx.text_system().resolve_font(&font(family));
+                let adv = cx
+                    .text_system()
+                    .advance(font_id, px(27.0), ch)
+                    .unwrap_or_else(|e| panic!("DirectWrite missing glyph for {ch}: {e}"));
+                assert!(adv.width > px(0.0), "expected positive glyph advance for {ch}");
+            }
+            cx.quit();
+        });
     }
 }

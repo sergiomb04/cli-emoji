@@ -309,20 +309,27 @@ pub fn classify_emoji_fallback(emoji: &str) -> EmojiCategory {
         | 0x1F930..=0x1F93E
         | 0x1F9B5..=0x1F9B6
         | 0x1F9CF..=0x1F9DD
-        | 0x1FAC2..=0x1FAC6 => EmojiCategory::PeopleAndBody,
-        0x1F400..=0x1F43F | 0x1F980..=0x1F9AE | 0x1FAB0..=0x1FABF | 0x1F330..=0x1F343 => {
-            EmojiCategory::AnimalsAndNature
-        }
-        0x1F344..=0x1F37F | 0x1F950..=0x1F96F | 0x1FAD0..=0x1FAD9 => EmojiCategory::FoodAndDrink,
-        0x1F30D..=0x1F32C | 0x1F3D4..=0x1F3FA | 0x1F680..=0x1F6C5 | 0x1F6E0..=0x1F6FA => {
-            EmojiCategory::TravelAndPlaces
-        }
+        | 0x1FAC2..=0x1FAC6
+        | 0x1FAF0..=0x1FAFA => EmojiCategory::PeopleAndBody,
+        0x1F400..=0x1F43F
+        | 0x1F980..=0x1F9AE
+        | 0x1FAB0..=0x1FABF
+        | 0x1FAC8..=0x1FACF
+        | 0x1F330..=0x1F343 => EmojiCategory::AnimalsAndNature,
+        0x1F344..=0x1F37F | 0x1F950..=0x1F96F | 0x1FAD0..=0x1FADF => EmojiCategory::FoodAndDrink,
+        0x1F30D..=0x1F32C
+        | 0x1F3D4..=0x1F3FA
+        | 0x1F680..=0x1F6C5
+        | 0x1F6D0..=0x1F6DF
+        | 0x1F6E0..=0x1F6FA
+        | 0x1FA8B => EmojiCategory::TravelAndPlaces,
         0x1F380..=0x1F3CF | 0x1F93F..=0x1F94F | 0x26BD..=0x26BE => EmojiCategory::Activities,
         0x1F451..=0x1F465
         | 0x1F48E..=0x1F4A1
         | 0x1F4B0..=0x1F52D
         | 0x1F5A4..=0x1F5FF
-        | 0x1FA70..=0x1FAAD => EmojiCategory::Objects,
+        | 0x1FA70..=0x1FA8A
+        | 0x1FA8C..=0x1FAAD => EmojiCategory::Objects,
         _ => EmojiCategory::Symbols,
     }
 }
@@ -903,5 +910,39 @@ mod tests {
             catalog.base_entry_for("🍊").unwrap().category,
             EmojiCategory::FoodAndDrink
         );
+
+        // Verify Unicode 18.0 emojis, categories, tags, and skin-tone variants
+        let expected_u18 = [
+            ("🫫", EmojiCategory::SmileysAndEmotion, "cara agrietada", 0),
+            ("🫹", EmojiCategory::PeopleAndBody, "pulgar a la izquierda", 5),
+            ("🫺", EmojiCategory::PeopleAndBody, "pulgar a la derecha", 5),
+            ("🫌", EmojiCategory::AnimalsAndNature, "mariposa monarca", 0),
+            ("🫝", EmojiCategory::FoodAndDrink, "pepinillo", 0),
+            ("🛙", EmojiCategory::TravelAndPlaces, "faro", 0),
+            ("🪋", EmojiCategory::TravelAndPlaces, "meteoro", 0),
+            ("🪌", EmojiCategory::Objects, "goma de borrar", 0),
+            ("🪍", EmojiCategory::Objects, "cazamariposas", 0),
+        ];
+        for (emoji, expected_cat, expected_kw, expected_variants) in expected_u18 {
+            let entry = catalog
+                .base_entry_for(emoji)
+                .unwrap_or_else(|| panic!("missing Unicode 18.0 emoji {emoji}"));
+            assert_eq!(entry.category, expected_cat, "wrong category for {emoji}");
+            assert!(
+                entry.keywords.iter().any(|k| k == expected_kw),
+                "missing keyword '{expected_kw}' for {emoji}: {:?}",
+                entry.keywords
+            );
+            assert_eq!(
+                entry.variants.len(),
+                expected_variants,
+                "unexpected variant count for {emoji}"
+            );
+            assert_eq!(
+                classify_emoji_fallback(emoji),
+                expected_cat,
+                "wrong fallback category for {emoji}"
+            );
+        }
     }
 }
