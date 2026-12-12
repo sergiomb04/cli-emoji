@@ -56,10 +56,10 @@ const SYMBOLS_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0
 
 const FLAGS_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 2.25a1 1 0 0 1 1 1V4h12.6a1 1 0 0 1 .8 1.6L16.85 9l2.55 3.4a1 1 0 0 1-.8 1.6H6v6.75a1 1 0 1 1-2 0V3.25a1 1 0 0 1 1-1ZM6 6v2.5h3V6H6Zm3 2.5V11h3V8.5H9ZM12 6v2.5h3V6h-3Zm0 5v2h3.5v-2H12Zm-6 0v2h3v-2H6Z"/></svg>"##;
 
-const PLUS_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>"##;
+const PLUS_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="4.5" x2="12" y2="19.5"/><line x1="4.5" y1="12" x2="19.5" y2="12"/></svg>"##;
 
-const RELOAD_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0 2.1 5.4"/><polyline points="20 4 20 11 13 11"/></svg>"##;
+const RELOAD_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-8-8c2.24 0 4.38.89 6 2.44L20 8"/><polyline points="20 3.5 20 8 15.5 8"/></svg>"##;
 
 const BOLT_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff"><path d="M13.5 2 5 13.5h6.2L10.3 22 19 10.5h-6.2L13.5 2Z"/></svg>"##;
 
-const CLOSE_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>"##;
+const CLOSE_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"><line x1="5.5" y1="5.5" x2="18.5" y2="18.5"/><line x1="18.5" y1="5.5" x2="5.5" y2="18.5"/></svg>"##;

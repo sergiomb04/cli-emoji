@@ -63,7 +63,6 @@ pub const TEXT_PRIMARY: Rgba = hex_rgb(0xf2f3f5);
 pub const TEXT_SECONDARY: Rgba = hex_rgb(0xb5bac1);
 pub const TEXT_MUTED: Rgba = hex_rgb(0x8e9299);
 pub const TEXT_CATEGORY: Rgba = hex_rgb(0x949ba4);
-pub const TEXT_ICON: Rgba = hex_rgb(0x868891);
 pub const PLACEHOLDER_TEXT: Rgba = hex_rgb(0x878b94);
 
 pub const MODAL_BACKDROP: Rgba = hex_rgba(0x090a0dc8);

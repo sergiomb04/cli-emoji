@@ -155,6 +155,14 @@ struct VariantPopoverState {
     selected_option: usize,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum TopUtilButton {
+    Add,
+    Build,
+    Reload,
+    Close,
+}
+
 #[derive(Clone, Debug)]
 struct ToastState {
     message: SharedString,
@@ -185,6 +193,7 @@ pub struct EmojiApp {
 
     skin_picker_open: bool,
     variant_popover: Option<VariantPopoverState>,
+    hovered_top_btn: Option<TopUtilButton>,
 
     is_visible: bool,
     is_sticky_mode: bool,
@@ -348,6 +357,7 @@ impl EmojiApp {
             inspected_cell: 0,
             skin_picker_open: false,
             variant_popover: None,
+            hovered_top_btn: None,
             is_visible: false,
             is_sticky_mode: false,
             hwnd,
@@ -2445,23 +2455,31 @@ impl Render for EmojiApp {
                                 div()
                                     .flex()
                                     .items_center()
-                                    .gap(px(2.0))
+                                    .gap(px(3.0))
                                     .flex_shrink_0()
                                     .child(
                                         div()
                                             .id("add-btn")
-                                            .w(px(24.0))
-                                            .h(px(24.0))
-                                            .rounded(px(5.0))
+                                            .w(px(26.0))
+                                            .h(px(26.0))
+                                            .rounded(px(6.0))
                                             .flex()
                                             .items_center()
                                             .justify_center()
-                                            .text_color(theme::TEXT_ICON)
                                             .cursor_pointer()
-                                            .hover(|s| {
-                                                s.bg(theme::HOVER_SUBTLE)
-                                                    .text_color(theme::SUCCESS)
-                                            })
+                                            .hover(|s| s.bg(theme::SIDEBAR_HOVER_BG))
+                                            .on_hover(cx.listener(|app, hovered: &bool, _, cx| {
+                                                app.hovered_top_btn = if *hovered {
+                                                    Some(TopUtilButton::Add)
+                                                } else if app.hovered_top_btn
+                                                    == Some(TopUtilButton::Add)
+                                                {
+                                                    None
+                                                } else {
+                                                    app.hovered_top_btn
+                                                };
+                                                cx.notify();
+                                            }))
                                             .on_mouse_down(
                                                 MouseButton::Left,
                                                 cx.listener(|app, _, window, cx| {
@@ -2477,24 +2495,42 @@ impl Render for EmojiApp {
                                             .child(
                                                 svg()
                                                     .path("icons/plus.svg")
-                                                    .w(px(14.0))
-                                                    .h(px(14.0)),
+                                                    .w(px(15.0))
+                                                    .h(px(15.0))
+                                                    .text_color(
+                                                        if self.hovered_top_btn
+                                                            == Some(TopUtilButton::Add)
+                                                        {
+                                                            theme::SUCCESS
+                                                        } else {
+                                                            theme::TEXT_SECONDARY
+                                                        },
+                                                    ),
                                             ),
                                     )
                                     .child(
                                         div()
                                             .id("build-btn")
-                                            .w(px(24.0))
-                                            .h(px(24.0))
-                                            .rounded(px(5.0))
+                                            .w(px(26.0))
+                                            .h(px(26.0))
+                                            .rounded(px(6.0))
                                             .flex()
                                             .items_center()
                                             .justify_center()
-                                            .text_color(theme::TEXT_ICON)
                                             .cursor_pointer()
-                                            .hover(|s| {
-                                                s.bg(theme::HOVER_SUBTLE).text_color(theme::WARN)
-                                            })
+                                            .hover(|s| s.bg(theme::SIDEBAR_HOVER_BG))
+                                            .on_hover(cx.listener(|app, hovered: &bool, _, cx| {
+                                                app.hovered_top_btn = if *hovered {
+                                                    Some(TopUtilButton::Build)
+                                                } else if app.hovered_top_btn
+                                                    == Some(TopUtilButton::Build)
+                                                {
+                                                    None
+                                                } else {
+                                                    app.hovered_top_btn
+                                                };
+                                                cx.notify();
+                                            }))
                                             .on_mouse_down(
                                                 MouseButton::Left,
                                                 cx.listener(|app, _, _, cx| {
@@ -2505,24 +2541,42 @@ impl Render for EmojiApp {
                                             .child(
                                                 svg()
                                                     .path("icons/bolt.svg")
-                                                    .w(px(13.0))
-                                                    .h(px(13.0)),
+                                                    .w(px(14.0))
+                                                    .h(px(14.0))
+                                                    .text_color(
+                                                        if self.hovered_top_btn
+                                                            == Some(TopUtilButton::Build)
+                                                        {
+                                                            theme::WARN
+                                                        } else {
+                                                            theme::TEXT_SECONDARY
+                                                        },
+                                                    ),
                                             ),
                                     )
                                     .child(
                                         div()
                                             .id("reload-btn")
-                                            .w(px(24.0))
-                                            .h(px(24.0))
-                                            .rounded(px(5.0))
+                                            .w(px(26.0))
+                                            .h(px(26.0))
+                                            .rounded(px(6.0))
                                             .flex()
                                             .items_center()
                                             .justify_center()
-                                            .text_color(theme::TEXT_ICON)
                                             .cursor_pointer()
-                                            .hover(|s| {
-                                                s.bg(theme::HOVER_SUBTLE).text_color(theme::ACCENT)
-                                            })
+                                            .hover(|s| s.bg(theme::SIDEBAR_HOVER_BG))
+                                            .on_hover(cx.listener(|app, hovered: &bool, _, cx| {
+                                                app.hovered_top_btn = if *hovered {
+                                                    Some(TopUtilButton::Reload)
+                                                } else if app.hovered_top_btn
+                                                    == Some(TopUtilButton::Reload)
+                                                {
+                                                    None
+                                                } else {
+                                                    app.hovered_top_btn
+                                                };
+                                                cx.notify();
+                                            }))
                                             .on_mouse_down(
                                                 MouseButton::Left,
                                                 cx.listener(|app, _, _, cx| {
@@ -2533,25 +2587,42 @@ impl Render for EmojiApp {
                                             .child(
                                                 svg()
                                                     .path("icons/reload.svg")
-                                                    .w(px(13.5))
-                                                    .h(px(13.5)),
+                                                    .w(px(14.5))
+                                                    .h(px(14.5))
+                                                    .text_color(
+                                                        if self.hovered_top_btn
+                                                            == Some(TopUtilButton::Reload)
+                                                        {
+                                                            theme::ACCENT
+                                                        } else {
+                                                            theme::TEXT_SECONDARY
+                                                        },
+                                                    ),
                                             ),
                                     )
                                     .child(
                                         div()
                                             .id("close-btn")
-                                            .w(px(24.0))
-                                            .h(px(24.0))
-                                            .rounded(px(5.0))
+                                            .w(px(26.0))
+                                            .h(px(26.0))
+                                            .rounded(px(6.0))
                                             .flex()
                                             .items_center()
                                             .justify_center()
-                                            .text_color(theme::TEXT_ICON)
                                             .cursor_pointer()
-                                            .hover(|s| {
-                                                s.bg(theme::DANGER_SOFT_BG)
-                                                    .text_color(theme::DANGER)
-                                            })
+                                            .hover(|s| s.bg(theme::DANGER_SOFT_BG))
+                                            .on_hover(cx.listener(|app, hovered: &bool, _, cx| {
+                                                app.hovered_top_btn = if *hovered {
+                                                    Some(TopUtilButton::Close)
+                                                } else if app.hovered_top_btn
+                                                    == Some(TopUtilButton::Close)
+                                                {
+                                                    None
+                                                } else {
+                                                    app.hovered_top_btn
+                                                };
+                                                cx.notify();
+                                            }))
                                             .on_mouse_down(
                                                 MouseButton::Left,
                                                 cx.listener(|app, _, _, cx| {
@@ -2563,8 +2634,17 @@ impl Render for EmojiApp {
                                             .child(
                                                 svg()
                                                     .path("icons/close.svg")
-                                                    .w(px(14.0))
-                                                    .h(px(14.0)),
+                                                    .w(px(15.0))
+                                                    .h(px(15.0))
+                                                    .text_color(
+                                                        if self.hovered_top_btn
+                                                            == Some(TopUtilButton::Close)
+                                                        {
+                                                            theme::DANGER
+                                                        } else {
+                                                            theme::TEXT_SECONDARY
+                                                        },
+                                                    ),
                                             ),
                                     ),
                             ),
