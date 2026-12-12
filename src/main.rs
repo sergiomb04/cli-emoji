@@ -70,13 +70,19 @@ fn main() {
 
         if show_on_start {
             #[cfg(target_os = "windows")]
-            let prev = platform::win32::get_foreground_hwnd();
+            let (prev, anchor) = {
+                let fg = platform::win32::get_foreground_hwnd();
+                (fg, platform::win32::query_caret_anchor(fg))
+            };
             #[cfg(not(target_os = "windows"))]
-            let prev = 0;
+            let (prev, anchor) = (0, None);
 
             let _ = window_handle.update(cx, |app, window, cx| {
                 app.handle_platform_command(
-                    PlatformCommand::ShowNormal { prev_hwnd: prev },
+                    PlatformCommand::ShowNormal {
+                        prev_hwnd: prev,
+                        anchor,
+                    },
                     window,
                     cx,
                 );

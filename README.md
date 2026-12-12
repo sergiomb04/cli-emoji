@@ -18,7 +18,7 @@ Diseñado para escribir emojis al instante en cualquier aplicación, navegador o
   - Lee directamente `data/emojis.txt` en memoria (~1–2 ms).
   - Normalización Unicode NFD (ignora tildes y convierte `ñ → n`), puntuación ponderada (exacto, prefijo, contenido y tokens) y caché LRU.
 - **Interfaz completa en GPUI (estilo selector moderno / Discord):**
-  - Ventana flotante sin marco con esquinas redondeadas nativas (`DWM`), `always-on-top`, centrada automáticamente en el monitor donde esté el ratón.
+  - Ventana flotante sin marco con esquinas redondeadas nativas (`DWM`), `always-on-top`, posicionada automáticamente junto al **cursor de escritura (*caret*)** en navegadores, Discord, VS Code, Bloc de notas y apps nativas (`GetGUIThreadInfo` + `MSAA` + `UI Automation`), invirtiéndose hacia arriba si escribes abajo de la pantalla y centrándose en el monitor como respaldo cuando no hay campo de texto activo.
   - **Barra lateral de categorías** sincronizada en tiempo real con el scroll (**Usados frecuentemente** + las **9 categorías oficiales de Unicode**: Caras y emoción, Personas y cuerpo, Animales y naturaleza, Comida y bebida, Viajes y lugares, Actividades, Objetos, Símbolos y Banderas).
   - **Cuadrícula virtualizada de 9 columnas** a 60+ FPS con navegación 2D por teclado (`↑`/`↓`/`←`/`→`), salto rápido entre categorías (`Tab`/`Shift+Tab`) y búsqueda instantánea en cuadrícula.
   - **Variantes de tono de piel duales:** selector de **tono global** junto al buscador (persistente en `%APPDATA%\cli-emoji\preferences.json`) **más** tira rápida de variantes en la **barra inferior de previsualización** (`:keyword:`) y popover completo (`Shift+Clic`, `Ctrl+Espacio` o clic derecho) incluso para emojis multipersona de 25 combinaciones.

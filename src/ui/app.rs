@@ -9,7 +9,7 @@ use gpui::{
 use crate::core::data::{EmojiCatalog, EmojiCategory, SaveEmojiRequest, SkinTone};
 use crate::core::recents::RecentsService;
 use crate::core::search::SearchEngine;
-use crate::platform::PlatformCommand;
+use crate::platform::{AnchorRect, PlatformCommand};
 #[cfg(target_os = "windows")]
 use crate::platform::win32;
 use crate::ui::fonts::{EmojiFontSupport, SYSTEM_EMOJI_FONT};
@@ -199,6 +199,7 @@ pub struct EmojiApp {
     is_sticky_mode: bool,
     hwnd: isize,
     last_foreground_hwnd: isize,
+    last_anchor: Option<AnchorRect>,
     last_shown_at: Option<Instant>,
 
     clear_confirming: bool,
@@ -311,7 +312,11 @@ impl EmojiApp {
         }));
 
         #[cfg(target_os = "windows")]
-        let hwnd = win32::extract_hwnd(window).unwrap_or(0);
+        let hwnd = {
+            let h = win32::extract_hwnd(window).unwrap_or(0);
+            win32::register_overlay_hwnd(h);
+            h
+        };
         #[cfg(not(target_os = "windows"))]
         let hwnd = 0;
 
@@ -362,6 +367,7 @@ impl EmojiApp {
             is_sticky_mode: false,
             hwnd,
             last_foreground_hwnd: 0,
+            last_anchor: None,
             last_shown_at: None,
             clear_confirming: false,
             clear_confirm_gen: 0,
@@ -579,20 +585,26 @@ impl EmojiApp {
         cx: &mut Context<Self>,
     ) {
         match cmd {
-            PlatformCommand::ToggleOverlay { sticky, prev_hwnd } => {
+            PlatformCommand::ToggleOverlay {
+                sticky,
+                prev_hwnd,
+                anchor,
+            } => {
                 if self.is_visible && self.is_sticky_mode == sticky {
                     self.hide_overlay(cx);
                     return;
                 }
                 if !self.is_visible && prev_hwnd != 0 && prev_hwnd != self.hwnd {
                     self.last_foreground_hwnd = prev_hwnd;
+                    self.last_anchor = anchor;
                 }
                 self.is_sticky_mode = sticky;
                 self.show_overlay(window, cx);
             }
-            PlatformCommand::ShowNormal { prev_hwnd } => {
+            PlatformCommand::ShowNormal { prev_hwnd, anchor } => {
                 if !self.is_visible && prev_hwnd != 0 && prev_hwnd != self.hwnd {
                     self.last_foreground_hwnd = prev_hwnd;
+                    self.last_anchor = anchor;
                 }
                 self.is_sticky_mode = false;
                 self.show_overlay(window, cx);
@@ -618,10 +630,11 @@ impl EmojiApp {
         self.last_shown_at = Some(Instant::now());
 
         #[cfg(target_os = "windows")]
-        win32::show_overlay_centered_on_cursor(
+        win32::show_overlay_at_anchor(
             self.hwnd,
             theme::WINDOW_WIDTH,
             theme::WINDOW_HEIGHT,
+            self.last_anchor,
         );
 
         window.activate_window();
@@ -712,12 +725,24 @@ impl EmojiApp {
         win32::insert_emoji_in_background(target_hwnd, emoji);
 
         if sticky {
+            let fallback_anchor = self.last_anchor;
             cx.spawn_in(window, async move |this, cx| {
                 cx.background_executor()
                     .timer(Duration::from_millis(900))
                     .await;
+                #[cfg(target_os = "windows")]
+                let refreshed_anchor = cx
+                    .background_executor()
+                    .spawn(async move {
+                        win32::query_caret_anchor(target_hwnd).or(fallback_anchor)
+                    })
+                    .await;
+                #[cfg(not(target_os = "windows"))]
+                let refreshed_anchor = fallback_anchor;
+
                 let _ = this.update_in(cx, |app, window, cx| {
                     if app.is_sticky_mode {
+                        app.last_anchor = refreshed_anchor;
                         app.show_overlay(window, cx);
                     }
                 });
@@ -2286,9 +2311,6 @@ impl Render for EmojiApp {
                 style: FontStyle::default(),
             })
             .bg(theme::CONTAINER_BG)
-            .border_1()
-            .border_color(theme::BORDER_SUBTLE)
-            .rounded(px(10.0))
             .flex()
             .flex_col()
             .overflow_hidden()
